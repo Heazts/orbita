@@ -12,7 +12,7 @@ Painel de notícias em português que agrega manchetes de 22 fontes públicas (l
 
 ## Como rodar
 
-Requer Node.js 20+ e [pnpm](https://pnpm.io/).
+Requer Node.js 22.19+ e [pnpm](https://pnpm.io/).
 
 ```bash
 pnpm install       # instala as dependências

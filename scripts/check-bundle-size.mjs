@@ -20,6 +20,7 @@
 
 import { spawn } from "node:child_process"
 import { createServer } from "node:net"
+import { join } from "node:path"
 import { setTimeout as delay } from "node:timers/promises"
 
 // Budget for the home page's initial JS, in kilobytes.
@@ -89,7 +90,12 @@ async function measure(baseUrl) {
 const port = await findFreePort()
 const baseUrl = `http://127.0.0.1:${port}`
 
-const child = spawn("node_modules/.bin/next", ["start", "--port", String(port)], {
+// Run Next's JS entry point with the current Node binary instead of the
+// node_modules/.bin/next shim: on Windows that shim is a POSIX shell script
+// (the .cmd twin is a separate file), so spawning it fails with ENOENT. The
+// JS entry point behaves identically on every platform.
+const nextCli = join("node_modules", "next", "dist", "bin", "next")
+const child = spawn(process.execPath, [nextCli, "start", "--port", String(port)], {
   stdio: ["ignore", "pipe", "pipe"],
   env: { ...process.env, PORT: String(port) },
 })
