@@ -94,6 +94,7 @@ function StatTile({ value, label }: { value: string | number; label: string }) {
 
 export function TermoGame() {
   const [mode, setMode] = useState<Mode>("daily")
+  const dailyDay = useRef<number | null>(null)
   const [answer, setAnswer] = useState<string | null>(null)
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [current, setCurrent] = useState("")
@@ -103,11 +104,14 @@ export function TermoGame() {
   const [stats, setStats] = useHydratedState<TermoStats>("orbita-termo-stats", EMPTY_STATS, isTermoStats)
 
   const startDaily = useCallback(() => {
-    const daily = dailyAnswer()
+    const now = new Date()
+    const day = currentDay(now)
+    const daily = dailyAnswer(now)
     const saved = readStore<SavedDaily | null>(DAILY_KEY, null, (value): value is SavedDaily | null =>
       value === null || isSavedDaily(value),
     )
-    const guesses = saved && saved.day === currentDay() ? saved.guesses : []
+    const guesses = saved && saved.day === day ? saved.guesses : []
+    dailyDay.current = day
     setMode("daily")
     setAnswer(daily)
     setAttempts(guesses.map((guess) => ({ guess, results: evaluateGuess(guess, daily) })))
@@ -132,12 +136,32 @@ export function TermoGame() {
     startDaily()
   }, [startDaily])
 
+  // A tab can remain open across midnight or resume after being suspended.
+  useEffect(() => {
+    if (mode !== "daily") return
+    const checkDay = () => {
+      if (dailyDay.current !== null && dailyDay.current !== currentDay()) startDaily()
+    }
+    const timer = window.setInterval(checkDay, 30_000)
+    window.addEventListener("focus", checkDay)
+    document.addEventListener("visibilitychange", checkDay)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener("focus", checkDay)
+      document.removeEventListener("visibilitychange", checkDay)
+    }
+  }, [mode, startDaily])
+
   const won = useMemo(() => attempts.some((a) => isWin(a.results)), [attempts])
   const finished = won || attempts.length >= MAX_ATTEMPTS
   const hints = useMemo(() => keyboardHints(attempts), [attempts])
 
   const submit = useCallback(() => {
     if (finished || !answer) return
+    if (mode === "daily" && dailyDay.current !== currentDay()) {
+      startDaily()
+      return
+    }
     if (!isValidGuess(current)) {
       setMessage("Digite uma palavra de 5 letras.")
       return
@@ -158,7 +182,7 @@ export function TermoGame() {
         setStats((prev) => recordResult(prev, wonNow, next.length, day))
       }
     }
-  }, [answer, attempts, current, finished, mode, setStats])
+  }, [answer, attempts, current, finished, mode, setStats, startDaily])
 
   const share = useCallback(async () => {
     const title =

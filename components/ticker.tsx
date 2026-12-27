@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import { ChevronLeft, ChevronRight, Newspaper } from "lucide-react"
 import { useNow } from "@/hooks/use-now"
 import { relativeTime } from "@/lib/time"
 import type { NewsItem } from "@/lib/news"
-import { Pause, Play } from "lucide-react"
 
 type TickerProps = {
   items: NewsItem[]
@@ -12,67 +12,50 @@ type TickerProps = {
 }
 
 export function Ticker({ items, isLive }: TickerProps) {
-  // Reading Date.now() during render is impure; useNow returns null pre-hydration
-  // and then a value that ticks on an interval.
   const now = useNow()
-  // Accessible pause control: users who need time to read can stop the ticker.
-  const [paused, setPaused] = useState(false)
+  const [position, setPosition] = useState(0)
+  const recent = isLive && now !== null
+    ? items.filter((item) => now - Date.parse(item.publishedAt) < 2 * 60 * 60_000)
+    : items
+  const headlines = recent.length ? recent : items
+  if (!headlines.length) return null
 
-  const recentItems =
-    isLive && now !== null
-      ? items.filter((item) => now - Date.parse(item.publishedAt) < 2 * 60 * 60_000)
-      : items
-
-  const displayItems = recentItems.length > 0 ? recentItems : items
+  const index = position % headlines.length
+  const item = headlines[index]
+  const move = (step: number) => {
+    setPosition((current) => (current + step + headlines.length) % headlines.length)
+  }
+  const time = relativeTime(item.publishedAt, now, true)
 
   return (
-    <div
-      className={`ticker border-b border-destructive/20 bg-destructive/5 py-1 ${paused ? "ticker--paused" : ""}`}
-      aria-label="Manchetes ao vivo"
-    >
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 md:px-8">
-        {isLive && (
-          <div className="z-10 flex shrink-0 items-center gap-2 rounded-full border border-destructive/30 bg-destructive px-3 py-1 text-xs font-bold uppercase text-white">
-            <span className="live-dot size-1.5 rounded-full bg-white" />
-            <span>Ao vivo</span>
+    <section aria-label="Manchetes" className="border-b border-border bg-muted/50">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-2 md:px-8">
+        <div className="flex shrink-0 items-center gap-2 text-xs font-bold text-primary">
+          <Newspaper className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline">{isLive ? "Ao vivo" : "Manchetes"}</span>
+        </div>
+        <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1">
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="line-clamp-2 rounded-sm text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring sm:line-clamp-1"
+          >
+            {item.title}
+          </a>
+          {time && <span className="hidden text-xs text-muted-foreground md:inline">{time}</span>}
+        </div>
+        {headlines.length > 1 && (
+          <div className="flex shrink-0 items-center gap-1">
+            <button type="button" onClick={() => move(-1)} aria-label="Manchete anterior" className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => move(1)} aria-label="Próxima manchete" className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
           </div>
         )}
-
-        {/* Vertical Ticker Container: headlines pass vertically upward */}
-        <div className="relative h-7 flex-1 overflow-hidden">
-          <div
-            className="ticker-track-vertical flex flex-col text-xs font-bold uppercase tracking-wider"
-            aria-hidden="true"
-          >
-            {[...displayItems, ...displayItems].map((item, index) => (
-              <a
-                key={`${item.id}-${index}`}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                tabIndex={-1}
-                className="flex h-7 shrink-0 items-center gap-3 whitespace-nowrap text-foreground/90 transition-colors hover:text-foreground hover:underline"
-              >
-                <span className="shrink-0 text-foreground/40 font-mono">
-                  {relativeTime(item.publishedAt, now, true)}
-                </span>
-                <span className="truncate">{item.title}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Pause/Play Button */}
-        <button
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? "Retomar manchetes" : "Pausar manchetes"}
-          aria-pressed={paused}
-          className="shrink-0 flex size-7 items-center justify-center rounded-full text-foreground/50 transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {paused ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
-        </button>
       </div>
-    </div>
+    </section>
   )
 }

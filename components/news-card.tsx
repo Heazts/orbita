@@ -111,7 +111,8 @@ function NewsCardComponent({
 
   const content = (
     <>
-      <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground">
+        {lead && <span className="font-bold uppercase tracking-widest text-primary">Manchete</span>}
         {itemIsNew && (
           <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-bold text-destructive">
             Novo
@@ -125,19 +126,19 @@ function NewsCardComponent({
             {tone}
           </span>
         )}
-        <span className={lead ? "opacity-40" : "opacity-30"} aria-hidden="true">·</span>
-        <span className={lead ? "opacity-80" : "opacity-60"}>{item.source}</span>
+        <span aria-hidden="true">·</span>
+        <span>{item.source}</span>
         {time && (
           <>
-            <span className={lead ? "opacity-40" : "opacity-30"} aria-hidden="true">·</span>
-            <time dateTime={item.publishedAt} className={lead ? "opacity-80" : "opacity-60"}>
+            <span aria-hidden="true">·</span>
+            <time dateTime={item.publishedAt}>
               {time}
             </time>
           </>
         )}
         {item.sourcesCount ? (
           <>
-            <span className={lead ? "opacity-40" : "opacity-30"} aria-hidden="true">·</span>
+            <span aria-hidden="true">·</span>
             <button
               type="button"
               onClick={(event) => {
@@ -154,16 +155,18 @@ function NewsCardComponent({
         ) : null}
       </div>
       <h2
-        className={`text-balance font-serif font-bold leading-tight ${lead ? "text-2xl md:text-4xl lg:text-5xl" : "text-lg md:text-xl"}`}
+        className={`text-pretty font-serif font-bold leading-tight ${lead ? "text-2xl md:text-3xl xl:text-4xl" : "text-lg md:text-xl"}`}
       >
-        <Highlight text={item.title} query={query} />
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="rounded-sm decoration-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+          <Highlight text={item.title} query={query} />
+        </a>
       </h2>
       {item.description && (
         <p className={`text-pretty leading-relaxed ${lead ? "line-clamp-3 max-w-3xl text-base opacity-75 md:text-lg" : "line-clamp-2 text-sm text-muted-foreground"}`}>
           <Highlight text={item.description} query={query} />
         </p>
       )}
-      <div className="flex items-center justify-between gap-4 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <a
           href={item.url}
           target="_blank"
@@ -186,19 +189,20 @@ function NewsCardComponent({
 
   if (lead) {
     return (
-      <article className={`group flex flex-col gap-5 overflow-hidden rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm transition-all hover:shadow-md md:p-8 lg:p-9${staggerClass}`}>
+      <article className={`group flex flex-col gap-5 overflow-hidden rounded-2xl border border-border border-t-4 border-t-primary bg-card p-5 text-card-foreground shadow-sm md:flex-row md:items-center md:gap-6 md:p-6 lg:p-7${staggerClass}`}>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">{content}</div>
         {item.image && (
-          // Lead card: use the article title as alt text since the image has
-          // editorial relevance (it's the hero visual for this story).
-          <NewsImage src={item.image} alt={item.title} lead />
+          // The adjacent headline already names the story.
+          <div className="min-w-0 md:w-[38%] md:shrink-0 empty:hidden">
+            <NewsImage src={item.image} alt="" lead />
+          </div>
         )}
-        {content}
       </article>
     )
   }
 
   return (
-    <article className={`group flex gap-4 border-b py-5 transition-colors last:border-0 hover:bg-muted/30 md:py-6${staggerClass}`}>
+    <article className={`group flex gap-3 border-b border-border py-5 last:border-0 md:gap-5 md:py-6${staggerClass}`}>
       {item.image && (
         // Thumbnail images are decorative — the title and description convey
         // the same information, so alt="" is correct for non-lead cards.

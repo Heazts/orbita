@@ -69,10 +69,10 @@ export function Header({
           genuinely the first focusable element in the document. It used to be
           here, which meant it only existed on pages rendering this header, and
           anything focusable earlier in the DOM came before it. */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 md:px-8 md:py-4">
+      <div className="header-primary-row mx-auto max-w-7xl">
         <Link
           href="/"
-          className="orbita-mark-link flex items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="header-brand orbita-mark-link flex shrink-0 items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Órbita — página inicial"
         >
           {/* Inline, not <img src="/icon.svg">. Measured both: the markup is
@@ -85,8 +85,9 @@ export function Header({
               purely decorative and disabled under both reduced-motion paths. */}
           <OrbitaMark className="orbita-mark size-9" />
           <span className="font-serif text-xl font-bold tracking-tight">ÓRBITA</span>
+          <span className="hidden border-l border-border pl-3 text-xs font-medium text-muted-foreground lg:inline">Notícias</span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="header-tools flex items-center gap-1 sm:gap-2">
           {showLiveIndicator && (
             <span className="live-badge hidden items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-bold uppercase text-destructive md:flex">
               <span className="live-dot size-2 rounded-full bg-destructive" />
@@ -162,11 +163,9 @@ export function Header({
             )}
           </div>
         </div>
-      </div>
-      <div className="mx-auto max-w-7xl px-5 pb-3 md:px-8 md:pb-4">
         {/* role="search" landmarks the search area for assistive technologies. */}
-        <form role="search" aria-label="Busca de notícias" className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
-          <label className="flex min-w-0 flex-1 items-center gap-3 rounded-full border bg-muted px-4 py-2.5 focus-within:ring-2 focus-within:ring-ring md:py-3">
+        <form role="search" aria-label="Busca de notícias" className="header-search-row flex min-w-0 gap-2" onSubmit={(e) => e.preventDefault()}>
+          <label className="flex min-w-0 flex-1 items-center gap-3 rounded-full border border-border bg-card px-4 py-2.5 focus-within:ring-2 focus-within:ring-ring md:py-3">
             <Search className="size-5 text-muted-foreground" aria-hidden="true" />
             <span className="sr-only">Pesquisar notícias em toda a internet</span>
             <input
@@ -175,8 +174,9 @@ export function Header({
               type="search"
               maxLength={120}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-              placeholder="Pesquise qualquer assunto... (atalho: /)"
+              placeholder="Pesquisar notícias..."
             />
+            {!input && <kbd aria-hidden="true" className="hidden rounded border border-border bg-muted px-1.5 text-xs text-muted-foreground sm:inline">/</kbd>}
             {input && (
               <button
                 type="button"

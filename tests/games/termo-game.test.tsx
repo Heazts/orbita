@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TermoGame } from "@/components/games/termo-game"
 import { dailyAnswer } from "@/lib/games/termo"
 
@@ -16,9 +16,25 @@ beforeEach(() => {
   window.localStorage.clear()
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 describe("TermoGame", () => {
+  it("starts the new daily game when an open tab crosses midnight in Brasília", () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date("2026-07-24T23:59:00-03:00"))
+    render(<TermoGame />)
+    play(dailyAnswer())
+    expect(screen.getByText("Acertou! 🎉")).toBeTruthy()
+
+    vi.setSystemTime(new Date("2026-07-25T00:01:00-03:00"))
+    act(() => { window.dispatchEvent(new Event("focus")) })
+    expect(screen.queryByText("Acertou! 🎉")).toBeNull()
+    play(dailyAnswer())
+    expect(screen.getByText("Acertou! 🎉")).toBeTruthy()
+  })
   // Green and amber are the classic confusion pair, so the result cannot be
   // carried by the fill colour alone.
   it("states each letter's result in words, not only in colour", () => {
