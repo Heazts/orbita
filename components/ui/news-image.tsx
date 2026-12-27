@@ -8,15 +8,21 @@ type NewsImageProps = {
   lead?: boolean
 }
 
+// Remote URLs are signed on the server while aggregating configured feeds.
+// Never turn an arbitrary client-provided URL into an unsigned proxy call.
+// A leading "/" alone also accepts protocol-relative URLs ("//host/…"), and
+// browsers treat "\" as "/" in URLs, so reject both forms explicitly.
+function isSameOriginPath(src: string): boolean {
+  return src.startsWith("/") && !src.startsWith("//") && !src.includes("\\")
+}
+
 export function NewsImage({ src, alt, lead }: NewsImageProps) {
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
 
   if (failed) return null
 
-  // Remote URLs are signed on the server while aggregating configured feeds.
-  // Never turn an arbitrary client-provided URL into an unsigned proxy call.
-  const imageSrc = src.startsWith("/") ? src : null
+  const imageSrc = isSameOriginPath(src) ? src : null
 
   if (!imageSrc) return null
 
