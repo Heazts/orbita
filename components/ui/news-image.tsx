@@ -21,7 +21,7 @@ export function NewsImage({ src, alt, lead }: NewsImageProps) {
   if (!imageSrc) return null
 
   return (
-    <div className={`relative overflow-hidden ${lead ? "aspect-video w-full rounded-xl" : "size-20 shrink-0 rounded-xl sm:size-24"}`}>
+    <div className={`relative overflow-hidden ${lead ? "aspect-[4/3] w-full rounded-xl" : "size-16 shrink-0 rounded-xl sm:size-24"}`}>
       {!loaded && (
         <div className="absolute inset-0 animate-pulse bg-muted" aria-hidden="true" />
       )}

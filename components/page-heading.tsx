@@ -45,12 +45,12 @@ export function PageHeading({
   const timeLabel = timestamp !== null && !Number.isNaN(timestamp) ? timeFormatter.format(timestamp) : null
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-primary pb-4">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-destructive">{kicker}</p>
-        <h1 className="text-balance font-serif text-3xl font-bold md:text-4xl">{title}</h1>
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+      <div className="min-w-0">
+        <p className="mb-1 text-xs font-bold uppercase tracking-widest text-primary">{kicker}</p>
+        <h1 className="text-balance font-serif text-3xl font-bold leading-tight md:text-4xl">{title}</h1>
       </div>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
         <Clock3 className="size-4" aria-hidden="true" />
         {busy ? (
           <span className="flex items-center gap-2">

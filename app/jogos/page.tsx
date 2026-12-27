@@ -55,7 +55,7 @@ export default function JogosPage() {
               </div>
               <h2 className="mt-3 font-serif text-xl font-bold">{game.name}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{game.description}</p>
-              <span className="mt-4 inline-block text-xs font-bold uppercase tracking-widest text-primary transition-opacity group-hover:opacity-100 sm:opacity-0">
+              <span className="mt-4 inline-block text-sm font-bold text-primary">
                 Jogar →
               </span>
             </Link>

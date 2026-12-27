@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react"
 import type { NewsCategory } from "@/lib/news"
 import type { Period, Sort } from "@/lib/types"
 import { useDebouncedQuery } from "@/hooks/use-debounced-query"
@@ -28,6 +28,10 @@ export type NewsFilters = {
   clear: () => void
 }
 
+const subscribeToHydration = () => () => {}
+const clientSnapshot = () => true
+const serverSnapshot = () => false
+
 /**
  * Everything that decides *which* news the reader is looking at.
  *
@@ -37,12 +41,11 @@ export type NewsFilters = {
  * nothing else, so a filter added here cannot be forgotten in either.
  */
 export function useNewsFilters(addSearchTerm: (term: string) => void): NewsFilters {
-  const [input, setInput] = useState(() => {
-    // Seeded from the URL so a shared link opens on its search, and read
-    // lazily because window does not exist during the server render.
-    if (typeof window === "undefined") return ""
-    return new URLSearchParams(window.location.search).get("q")?.trim() ?? ""
-  })
+  const [editedInput, setInput] = useState<string | null>(null)
+  // The server and hydration render use the same value. The browser then reads
+  // the shared URL until the reader edits the field or navigates back.
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientSnapshot, serverSnapshot)
+  const input = editedInput ?? (hydrated ? new URLSearchParams(window.location.search).get("q")?.trim() ?? "" : "")
   const [category, setCategory] = useState<NewsCategory>("Todas")
   const [period, setPeriod] = useState<Period>("all")
   const [sort, setSort] = useState<Sort>("latest")

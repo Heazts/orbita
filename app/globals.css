@@ -335,6 +335,96 @@
   display: none;
 }
 
+.category-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.header-primary-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 2rem;
+}
+
+.header-search-row {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.header-tools {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header-primary-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1rem;
+  }
+
+  .header-search-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .header-tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .header-primary-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 0.375rem;
+    padding-block: 0.625rem;
+    padding-inline: 1rem;
+  }
+
+  .header-search-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .header-tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .header-brand {
+    gap: 0.375rem;
+  }
+
+  .header-brand svg {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .header-tools {
+    gap: 0.125rem;
+  }
+
+  .header-tools :is(a, button) {
+    width: 2.25rem;
+    min-width: 2.25rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .header-tools :is(a, button) {
+    width: 2rem;
+    min-width: 2rem;
+  }
+
+  .header-brand > span:first-of-type {
+    font-size: 1.125rem;
+  }
+}
+
 /* Applied by use-theme for a moment while switching themes: freezes every CSS
    transition so all surfaces flip color in the same frame instead of some
    lagging ~150ms behind (mixed light/dark colors mid-switch). */
