@@ -19,6 +19,13 @@ describe("NewsImage", () => {
     "data:image/svg+xml,<svg/>",
     "javascript:alert(1)",
     "",
+    // Browsers strip tab, LF and CR before URL parsing, so these resolve to
+    // an external host even though they start with a single slash.
+    "/\t//attacker.example/x",
+    "/\n//attacker.example/x",
+    "/\r//attacker.example/x",
+    "/\t/\\attacker.example/x",
+    "/ //attacker.example/x",
   ])("does not render an image for rejected source %j", (src) => {
     const { container } = render(<NewsImage src={src} alt="Foto" />)
     expect(container.querySelector("img")).toBeNull()
