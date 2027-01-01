@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { isSameOriginPath } from "@/lib/guards"
 
 type NewsImageProps = {
   src: string
@@ -10,11 +11,8 @@ type NewsImageProps = {
 
 // Remote URLs are signed on the server while aggregating configured feeds.
 // Never turn an arbitrary client-provided URL into an unsigned proxy call.
-// A leading "/" alone also accepts protocol-relative URLs ("//host/…"), and
-// browsers treat "\" as "/" in URLs, so reject both forms explicitly.
-function isSameOriginPath(src: string): boolean {
-  return src.startsWith("/") && !src.startsWith("//") && !src.includes("\\")
-}
+// isSameOriginPath rejects protocol-relative URLs, backslashes, and the
+// ASCII whitespace/control characters the URL parser strips.
 
 export function NewsImage({ src, alt, lead }: NewsImageProps) {
   const [loaded, setLoaded] = useState(false)

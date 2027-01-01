@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest"
-import { isCount, isPlainObject, isStringArray } from "@/lib/guards"
+import { isCount, isHttpsUrl, isPlainObject, isSameOriginPath, isStringArray } from "@/lib/guards"
 import { readStore, writeStore } from "@/lib/storage"
 import { EMPTY_STATS, isTermoStats, recordResult } from "@/lib/games/termo-stats"
 
@@ -77,6 +77,24 @@ describe("guards", () => {
     expect(isCount(NaN)).toBe(false)
     expect(isCount(Infinity)).toBe(false)
     expect(isCount("3")).toBe(false)
+  })
+
+  it("isHttpsUrl accepts only https URLs", () => {
+    expect(isHttpsUrl("https://example.com/1")).toBe(true)
+    expect(isHttpsUrl("HTTPS://example.com/1")).toBe(true)
+    expect(isHttpsUrl("http://example.com/1")).toBe(false)
+    expect(isHttpsUrl("javascript:alert(1)")).toBe(false)
+    expect(isHttpsUrl("data:text/html,hi")).toBe(false)
+    expect(isHttpsUrl("/relative")).toBe(false)
+  })
+
+  it("isSameOriginPath rejects control characters the URL parser strips", () => {
+    expect(isSameOriginPath("/api/img-proxy?url=https%3A%2F%2Fexample.com%2Ffoto.jpg&sig=abc")).toBe(true)
+    expect(isSameOriginPath("/\t//attacker.example/x")).toBe(false)
+    expect(isSameOriginPath("/\n//attacker.example/x")).toBe(false)
+    expect(isSameOriginPath("/\r//attacker.example/x")).toBe(false)
+    expect(isSameOriginPath("//attacker.example/x")).toBe(false)
+    expect(isSameOriginPath("/\\attacker.example/x")).toBe(false)
   })
 })
 

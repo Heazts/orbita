@@ -20,3 +20,27 @@ export function isStringArray(value: unknown): value is string[] {
 export function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0
 }
+
+// Feed links are HTTPS-only so a javascript: or data: URL never reaches an
+// href. Favorites restored from localStorage need the same check: that store
+// is untrusted input.
+export function isHttpsUrl(value: unknown): value is string {
+  return typeof value === "string" && /^https:\/\//i.test(value)
+}
+
+// ASCII whitespace and C0/DEL controls. Browsers strip tab, LF and CR before
+// URL parsing, so "/\t//attacker.example/x" becomes a protocol-relative URL
+// and then an external host. Space is rejected too: a same-origin image path
+// in this app never contains raw whitespace.
+const UNSAFE_PATH_CHARS = /[\u0000-\u0020\u007F\\]/
+
+// A leading "/" alone also accepts protocol-relative URLs ("//host/…"), and
+// browsers treat "\" as "/" in URLs, so reject both forms explicitly.
+export function isSameOriginPath(src: unknown): src is string {
+  return (
+    typeof src === "string" &&
+    src.startsWith("/") &&
+    !src.startsWith("//") &&
+    !UNSAFE_PATH_CHARS.test(src)
+  )
+}
